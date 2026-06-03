@@ -1,0 +1,139 @@
+import { useMemo, useState } from 'react'
+import { useParams } from 'react-router-dom'
+import PageShell from '../components/common/PageShell'
+import StatusView from '../components/common/StatusView'
+import ToggleButton from '../components/common/ToggleButton'
+import UnmemorizedFilter from '../components/common/UnmemorizedFilter'
+import MemorizedBadge from '../components/common/MemorizedBadge'
+import { useAppData } from '../hooks/useAppData'
+import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis'
+import { filterByMemorization, isMemorized } from '../utils/memorization'
+import { memorizedCardClass } from '../utils/cardStyles'
+
+const PAGE_SIZE = 6
+
+function WordModePage() {
+  const { id = '' } = useParams()
+  const [page, setPage] = useState(0)
+  const [unmemorizedOnly, setUnmemorizedOnly] = useState(false)
+  const [showWord, setShowWord] = useState(true)
+  const [showPinyin, setShowPinyin] = useState(true)
+  const [showMeaning, setShowMeaning] = useState(true)
+  const { loading, error, reloadHint, getCatalogById, getWordsByCatalogId } = useAppData()
+  const { speak } = useSpeechSynthesis()
+
+  const catalog = getCatalogById(id)
+  const allRows = getWordsByCatalogId(id)
+  const rows = useMemo(
+    () => filterByMemorization(allRows, unmemorizedOnly),
+    [allRows, unmemorizedOnly],
+  )
+
+  const maxPage = Math.max(0, Math.ceil(rows.length / PAGE_SIZE) - 1)
+  const currentPage = Math.min(page, maxPage)
+
+  const pageRows = useMemo(() => {
+    const start = currentPage * PAGE_SIZE
+    return rows.slice(start, start + PAGE_SIZE)
+  }, [rows, currentPage])
+
+  const emptyText = unmemorizedOnly
+    ? '미암기 단어가 없습니다.'
+    : '해당 목차에 단어 데이터가 없습니다.'
+
+  const content =
+    pageRows.length > 0 ? (
+      <>
+        <section className="mb-4 flex flex-wrap items-center gap-2">
+          <UnmemorizedFilter
+            checked={unmemorizedOnly}
+            onChange={(checked) => {
+              setUnmemorizedOnly(checked)
+              setPage(0)
+            }}
+          />
+          <ToggleButton
+            label={`단어${showWord ? 'ON' : 'OFF'}`}
+            active={showWord}
+            onClick={() => setShowWord((prev) => !prev)}
+          />
+          <ToggleButton
+            label={`병음${showPinyin ? 'ON' : 'OFF'}`}
+            active={showPinyin}
+            onClick={() => setShowPinyin((prev) => !prev)}
+          />
+          <ToggleButton
+            label={`뜻${showMeaning ? 'ON' : 'OFF'}`}
+            active={showMeaning}
+            onClick={() => setShowMeaning((prev) => !prev)}
+          />
+        </section>
+
+        <section className="grid grid-cols-1 justify-items-center gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {pageRows.map((row, index) => {
+            const memorized = isMemorized(row)
+            return (
+              <article
+                key={`${row.목차_id}-${row['단어(한자)']}-${index}`}
+                onClick={() => speak(row['단어(한자)'])}
+                className={memorizedCardClass(
+                  memorized,
+                  'w-full max-w-sm cursor-pointer rounded-xl border border-slate-200 bg-white p-5 text-center shadow-sm transition hover:border-blue-200 hover:bg-blue-50',
+                )}
+              >
+                {memorized ? <MemorizedBadge /> : null}
+                <p
+                  className={`font-kaiti text-4xl font-bold tracking-wide ${
+                    showWord ? 'text-slate-900' : 'invisible'
+                  }`}
+                >
+                  {row['단어(한자)'] || ' '}
+                </p>
+                <p className={`mt-2 text-lg ${showPinyin ? 'text-slate-600' : 'invisible'}`}>
+                  {row.병음 || ' '}
+                </p>
+                <p className={`mt-1 ${showMeaning ? 'text-slate-500' : 'invisible'}`}>
+                  {row.뜻 || ' '}
+                </p>
+              </article>
+            )
+          })}
+        </section>
+
+        <footer className="mt-5 flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3">
+          <button
+            type="button"
+            onClick={() => setPage((prev) => Math.max(0, prev - 1))}
+            disabled={currentPage === 0}
+            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Prev
+          </button>
+          <p className="text-sm text-slate-600">
+            {currentPage + 1} / {maxPage + 1}
+          </p>
+          <button
+            type="button"
+            onClick={() => setPage((prev) => Math.min(maxPage, prev + 1))}
+            disabled={currentPage === maxPage}
+            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Next
+          </button>
+        </footer>
+      </>
+    ) : null
+
+  return (
+    <PageShell
+      title={catalog?.이름 ?? '단어 모드'}
+      subtitle={catalog?.설명 ?? '카드를 클릭하면 TTS로 단어를 재생합니다.'}
+    >
+      <StatusView loading={loading} error={error} emptyText={emptyText} hint={reloadHint}>
+        {content}
+      </StatusView>
+    </PageShell>
+  )
+}
+
+export default WordModePage
