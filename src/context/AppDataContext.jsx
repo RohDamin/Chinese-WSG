@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { fetchLearningData } from '../lib/sheets'
+import { sortByCatalogIdDesc } from '../utils/sort'
 import { AppDataContext } from './appDataContextObject'
 
 const modePathByType = {
@@ -29,7 +30,10 @@ export function AppDataProvider({ children }) {
         setLoading(true)
         const next = await fetchLearningData()
         if (!mounted) return
-        setData(next)
+        setData({
+          ...next,
+          catalog: sortByCatalogIdDesc(next.catalog),
+        })
         setError('')
       } catch (err) {
         if (!mounted) return

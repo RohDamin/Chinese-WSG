@@ -6,10 +6,9 @@ import ToggleButton from '../components/common/ToggleButton'
 import { useAppData } from '../hooks/useAppData'
 
 const FILTERS = [
-  { key: 'all', label: '전체' },
-  { key: '단어', label: '단어만' },
-  { key: '문장', label: '문장만' },
-  { key: '문법', label: '문법만' },
+  { key: '단어', label: '단어' },
+  { key: '문장', label: '문장' },
+  { key: '문법', label: '문법' },
 ]
 
 const STUDY_DATE_TAG_COLORS = [
@@ -27,14 +26,14 @@ function parseStudyDates(value) {
 }
 
 function DashboardPage() {
-  const [filter, setFilter] = useState('all')
+  const [filter, setFilter] = useState('단어')
   const navigate = useNavigate()
   const { catalog, loading, error, resolveModePath, reloadHint } = useAppData()
 
-  const filteredCatalog = useMemo(() => {
-    if (filter === 'all') return catalog
-    return catalog.filter((row) => row.유형 === filter)
-  }, [catalog, filter])
+  const filteredCatalog = useMemo(
+    () => catalog.filter((row) => row.유형 === filter),
+    [catalog, filter],
+  )
 
   const content =
     filteredCatalog.length > 0 ? (
@@ -42,7 +41,6 @@ function DashboardPage() {
         <table className="w-full table-fixed text-left text-sm">
           <colgroup>
             <col className="w-16" />
-            <col className="w-28" />
             <col className="w-48" />
             <col className="w-72" />
             <col className="w-32" />
@@ -52,7 +50,6 @@ function DashboardPage() {
           <thead className="bg-slate-100 text-slate-700">
             <tr>
               <th className="px-4 py-3 text-xs font-bold uppercase tracking-wide">No</th>
-              <th className="px-4 py-3 text-xs font-bold uppercase tracking-wide">유형</th>
               <th className="px-4 py-3 text-xs font-bold uppercase tracking-wide">이름</th>
               <th className="px-4 py-3 text-xs font-bold uppercase tracking-wide">설명</th>
               <th className="px-4 py-3 text-xs font-bold uppercase tracking-wide">생성일</th>
@@ -72,9 +69,6 @@ function DashboardPage() {
                   onClick={() => navigate(`/${resolveModePath(row.유형)}/${row.id}`)}
                 >
                   <td className="px-4 py-3 align-top text-sm text-slate-500">{index + 1}</td>
-                  <td className="px-4 py-3 align-top text-sm font-semibold text-slate-700">
-                    {row.유형}
-                  </td>
                   <td className="truncate px-4 py-3 align-top text-sm font-semibold text-slate-900">
                     {row.이름}
                   </td>
@@ -117,8 +111,8 @@ function DashboardPage() {
 
   return (
     <PageShell
-      title="중국어 학습 대시보드"
-      subtitle="목차에서 학습 타입을 선택하면 해당 모드로 이동합니다."
+      title="Chinese-WSG"
+      subtitle="중국어 공부 어시스트"
     >
       <section className="mb-4 flex flex-wrap gap-2">
         {FILTERS.map((item) => (
