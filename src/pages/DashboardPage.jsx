@@ -28,7 +28,17 @@ function parseStudyDates(value) {
 function DashboardPage() {
   const [filter, setFilter] = useState('단어')
   const navigate = useNavigate()
-  const { catalog, loading, error, resolveModePath, reloadHint } = useAppData()
+  const { catalog, words, loading, error, resolveModePath, reloadHint } = useAppData()
+
+  const wordCountByCatalogId = useMemo(() => {
+    const counts = new Map()
+    for (const word of words) {
+      const catalogId = word.목차_id
+      if (!catalogId) continue
+      counts.set(catalogId, (counts.get(catalogId) ?? 0) + 1)
+    }
+    return counts
+  }, [words])
 
   const filteredCatalog = useMemo(
     () => catalog.filter((row) => row.유형 === filter),
@@ -70,7 +80,14 @@ function DashboardPage() {
                 >
                   <td className="px-4 py-3 align-top text-sm text-slate-500">{index + 1}</td>
                   <td className="truncate px-4 py-3 align-top text-sm font-semibold text-slate-900">
-                    {row.이름}
+                    <span className="inline-flex items-baseline gap-1.5">
+                      <span className="truncate">{row.이름}</span>
+                      {filter === '단어' ? (
+                        <span className="shrink-0 text-xs font-medium text-slate-400">
+                          ({wordCountByCatalogId.get(row.id) ?? 0})
+                        </span>
+                      ) : null}
+                    </span>
                   </td>
                   <td className="truncate px-4 py-3 align-top text-sm text-slate-600">
                     {row.설명}
