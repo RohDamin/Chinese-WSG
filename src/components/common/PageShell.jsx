@@ -1,9 +1,13 @@
 import { Link } from 'react-router-dom'
 
-function PageShell({ title, subtitle, children }) {
+function PageShell({ title, subtitle, children, fillViewport = false }) {
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
-      <header className="mb-8">
+    <main
+      className={`mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 ${
+        fillViewport ? 'flex h-dvh flex-col overflow-hidden' : ''
+      }`}
+    >
+      <header className={`${fillViewport ? 'mb-4 shrink-0' : 'mb-8'}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
@@ -20,7 +24,7 @@ function PageShell({ title, subtitle, children }) {
         </div>
       </header>
 
-      {children}
+      {fillViewport ? <div className="flex min-h-0 flex-1 flex-col">{children}</div> : children}
     </main>
   )
 }

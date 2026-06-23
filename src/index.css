@@ -6,6 +6,10 @@
   box-sizing: border-box;
 }
 
+html {
+  font-size: 150%;
+}
+
 body {
   margin: 0;
   font-family:

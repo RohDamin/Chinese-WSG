@@ -47,7 +47,7 @@ function DashboardPage() {
 
   const content =
     filteredCatalog.length > 0 ? (
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="h-full overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table className="w-full table-fixed text-left text-sm">
           <colgroup>
             <col className="w-16" />
@@ -57,7 +57,7 @@ function DashboardPage() {
             <col className="w-56" />
             <col className="w-24" />
           </colgroup>
-          <thead className="bg-slate-100 text-slate-700">
+          <thead className="sticky top-0 z-10 bg-slate-100 text-slate-700 shadow-sm">
             <tr>
               <th className="px-4 py-3 text-xs font-bold uppercase tracking-wide">No</th>
               <th className="px-4 py-3 text-xs font-bold uppercase tracking-wide">이름</th>
@@ -130,8 +130,9 @@ function DashboardPage() {
     <PageShell
       title="Chinese-WSG"
       subtitle="중국어 공부 어시스트"
+      fillViewport
     >
-      <section className="mb-4 flex flex-wrap gap-2">
+      <section className="mb-4 shrink-0 flex flex-wrap gap-2">
         {FILTERS.map((item) => (
           <ToggleButton
             key={item.key}
@@ -142,14 +143,16 @@ function DashboardPage() {
         ))}
       </section>
 
-      <StatusView
-        loading={loading}
-        error={error}
-        emptyText="표시할 목차가 없습니다."
-        hint={reloadHint}
-      >
-        {content}
-      </StatusView>
+      <div className="min-h-0 flex-1 overflow-hidden">
+        <StatusView
+          loading={loading}
+          error={error}
+          emptyText="표시할 목차가 없습니다."
+          hint={reloadHint}
+        >
+          {content}
+        </StatusView>
+      </div>
     </PageShell>
   )
 }
